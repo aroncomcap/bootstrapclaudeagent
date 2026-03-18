@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Bot — Entrepreneurs Organization v0.01</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap');
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0c1219; --bg2: #131d2e; --bg3: #1a2640;
+  --orange: #F26522; --orange2: #ff8c4b;
+  --cream: #f0ebe0; --muted: #7a8fa8;
+  --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+  --green: #3dd68c; --blue: #4da6ff; --red: #ff6b6b; --yellow: #f5c842;
+  --purple: #a78bfa;
+}
+body { background: var(--bg); color: var(--cream); font-family: 'Syne', sans-serif; font-size: 15px; line-height: 1.7; }
+
+.hero { text-align: center; padding: 60px 24px 36px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(242,101,34,0.1) 0%, transparent 70%); pointer-events: none; }
+.byline { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 14px; }
+.byline span { color: var(--orange); }
+.version-tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--orange); letter-spacing: 2px; text-transform: uppercase; border: 1px solid rgba(242,101,34,0.3); padding: 4px 14px; border-radius: 4px; margin-bottom: 18px; }
+.hero h1 { font-family: 'Instrument Serif', serif; font-size: clamp(30px, 5vw, 56px); line-height: 1.1; letter-spacing: -0.5px; margin-bottom: 8px; }
+.hero h1 em { color: var(--orange); font-style: italic; }
+.hero h2 { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; }
+.hero p { color: var(--muted); font-size: 15px; max-width: 480px; margin: 0 auto 32px; }
+
+.platform-toggle { display: flex; gap: 10px; justify-content: center; margin-bottom: 48px; flex-wrap: wrap; }
+.platform-btn { display: flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 8px; border: 1px solid var(--border2); background: var(--bg2); color: var(--cream); font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.platform-btn:hover { border-color: var(--orange); }
+.platform-btn.active.slack { background: rgba(74,21,75,0.4); border-color: #a855f7; color: #c084fc; }
+.platform-btn.active.telegram { background: rgba(0,136,204,0.2); border-color: var(--blue); color: var(--blue); }
+
+.flow { display: flex; align-items: center; justify-content: center; padding: 0 24px 48px; flex-wrap: wrap; row-gap: 16px; }
+.flow-item { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100px; }
+.flow-icon { width: 48px; height: 48px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid var(--border2); background: var(--bg2); }
+.flow-icon.orange { background: rgba(242,101,34,0.15); border-color: rgba(242,101,34,0.4); }
+.flow-icon.green { background: rgba(61,214,140,0.1); border-color: rgba(61,214,140,0.3); }
+.flow-icon.blue { background: rgba(77,166,255,0.1); border-color: rgba(77,166,255,0.3); }
+.flow-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
+.flow-arrow { font-size: 16px; color: var(--border2); margin: 0 2px; margin-bottom: 20px; }
+
+.outer { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+/* STEPS */
+.steps-header { font-family: 'Instrument Serif', serif; font-size: 28px; font-style: italic; margin-bottom: 20px; text-align: center; }
+.insight-box { background: rgba(61,214,140,0.06); border: 1px solid rgba(61,214,140,0.2); border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: #9abfaa; }
+.insight-box strong { color: var(--green); }
+
+.step { display: flex; margin-bottom: 8px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: border-color 0.2s; }
+.step:hover { border-color: var(--border2); }
+.step.open { border-color: var(--orange); }
+.step.highlight { border-color: rgba(242,101,34,0.5); }
+.step-left { display: flex; flex-direction: column; align-items: center; padding: 18px 0 18px 16px; gap: 5px; min-width: 44px; }
+.step-num { width: 28px; height: 28px; border-radius: 6px; background: var(--bg3); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); flex-shrink: 0; transition: all 0.2s; }
+.step.open .step-num { background: rgba(242,101,34,0.2); border-color: var(--orange); color: var(--orange); }
+.step-line { flex: 1; width: 1px; background: var(--border); min-height: 10px; }
+.step-body { flex: 1; padding: 16px 16px 0 12px; }
+.step-title-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+.step-title { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 9px; }
+.step-badges { display: flex; gap: 6px; align-items: center; }
+.step-time { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.badge-critical { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--orange); border: 1px solid rgba(242,101,34,0.4); background: rgba(242,101,34,0.08); padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.step-content { display: none; padding-bottom: 18px; }
+.step.open .step-content { display: block; }
+.step-content p { color: #a8b8cc; margin-bottom: 9px; font-size: 14px; }
+.step-content ol, .step-content ul { padding-left: 20px; color: #a8b8cc; font-size: 14px; }
+.step-content li { margin-bottom: 6px; }
+code { font-family: 'DM Mono', monospace; font-size: 12px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; color: var(--orange2); }
+.cmd { background: var(--bg); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 15px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--green); margin: 9px 0; }
+.cmd-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; margin-top: 12px; }
+.note { padding: 9px 13px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 9px 0; line-height: 1.5; }
+.note.warn { background: rgba(245,200,66,0.07); border-left: 3px solid var(--yellow); color: #d4b060; }
+.note.danger { background: rgba(255,107,107,0.07); border-left: 3px solid var(--red); color: #d08080; }
+.note.tip { background: rgba(61,214,140,0.07); border-left: 3px solid var(--green); color: #70c49a; }
+.note.purple { background: rgba(167,139,250,0.07); border-left: 3px solid var(--purple); color: #b8a8e8; }
+.platform-note { display: none; }
+.platform-note.show { display: block; }
+.divider { height: 1px; background: var(--border); margin: 12px 0; }
+a { color: var(--orange); text-decoration: none; border-bottom: 1px solid rgba(242,101,34,0.3); }
+a:hover { border-bottom-color: var(--orange); }
+
+/* RATE LIMIT */
+.rate-inner { background: rgba(242,101,34,0.06); border: 1px solid rgba(242,101,34,0.25); border-radius: 12px; padding: 26px 28px; margin-bottom: 32px; }
+.rate-inner h3 { font-family: 'Instrument Serif', serif; font-size: 20px; font-style: italic; margin-bottom: 8px; }
+.rate-inner p { color: #a8b8cc; font-size: 14px; margin-bottom: 10px; }
+.rate-steps { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.rate-step { flex: 1; min-width: 130px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px; padding: 12px 14px; }
+.rate-step-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--orange); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+.rate-step-text { font-size: 13px; color: #a8b8cc; }
+
+/* CONNECTIONS */
+.connections-inner { background: rgba(77,166,255,0.05); border: 1px solid rgba(77,166,255,0.2); border-radius: 12px; padding: 24px 28px; margin-bottom: 24px; }
+.connections-inner h3 { font-family: 'Instrument Serif', serif; font-size: 20px; font-style: italic; margin-bottom: 8px; }
+.connections-inner p { color: #a8b8cc; font-size: 14px; margin-bottom: 12px; }
+.connections-inner ol { color: #a8b8cc; font-size: 14px; padding-left: 20px; margin-bottom: 14px; }
+.connections-inner li { margin-bottom: 6px; }
+.tag-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.tag { font-family: 'DM Mono', monospace; font-size: 11px; background: var(--bg2); border: 1px solid var(--border2); padding: 3px 10px; border-radius: 4px; color: var(--muted); }
+
+/* USE CASES */
+.use-inner { background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 26px 28px; margin-bottom: 24px; }
+.use-inner .use-title { font-family: 'Instrument Serif', serif; font-size: 20px; font-style: italic; margin-bottom: 6px; }
+.use-inner .use-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.terminal-demo { background: var(--bg); border: 1px solid var(--border2); border-radius: 10px; overflow: hidden; margin-bottom: 22px; }
+.terminal-bar { background: var(--bg3); padding: 8px 14px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.td { width: 10px; height: 10px; border-radius: 50%; }
+.td.r { background: #ff6b6b; } .td.y { background: var(--yellow); } .td.g { background: var(--green); }
+.terminal-body { padding: 14px 16px; }
+.t-comment { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.t-cmd { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--green); margin-bottom: 14px; }
+.t-prompt { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.t-instruction { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--cream); background: rgba(255,255,255,0.04); border: 1px solid var(--border2); border-radius: 6px; padding: 12px 14px; line-height: 1.7; white-space: pre-wrap; }
+.use-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media(max-width:580px){ .use-cols { grid-template-columns: 1fr; } }
+.use-col-label { font-family: 'DM Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.use-col-label.biz { color: var(--orange); }
+.use-col-label.personal { color: var(--blue); }
+.use-item { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-start; }
+.use-icon { font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+.use-text { font-size: 13px; color: #a8b8cc; line-height: 1.5; }
+.use-text strong { color: var(--cream); font-weight: 600; }
+
+/* COST */
+.cost-inner { background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 24px 28px; margin-bottom: 24px; }
+.cost-title { font-family: 'Instrument Serif', serif; font-size: 20px; font-style: italic; margin-bottom: 16px; }
+.cost-grid { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; }
+.cost-item { flex: 1; min-width: 100px; }
+.cost-service { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.cost-amount { font-size: 19px; font-weight: 700; color: var(--cream); }
+.cost-amount span { font-size: 12px; color: var(--muted); font-weight: 400; }
+.cost-total-row { display: flex; align-items: baseline; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
+.cost-total { font-family: 'Instrument Serif', serif; font-size: 28px; color: var(--orange); font-style: italic; }
+.cost-note { font-size: 13px; color: var(--muted); }
+
+/* ERRORS */
+.err-title { font-family: 'Instrument Serif', serif; font-size: 20px; font-style: italic; margin-bottom: 12px; text-align: center; }
+.trouble-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.trouble-table th { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border2); }
+.trouble-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: #a8b8cc; vertical-align: top; font-size: 13px; }
+.trouble-table td:first-child { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--red); white-space: nowrap; }
+.trouble-table td:last-child { color: var(--green); }
+
+footer { text-align: center; padding: 32px 24px; border-top: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="byline">Shared by <span>Aron Bohlig</span> · EO Puerto Rico</div>
+  <div class="version-tag">Entrepreneurs Organization · v0.01</div>
+  <h1><em>Claude Bot</em></h1>
+  <h2>Your AI agent — live in Slack or Telegram</h2>
+  <p>A personal AI assistant running 24/7 on your own server for ~$7/month. Connected to your real systems. No technical experience needed.</p>
+  <div class="platform-toggle">
+    <button class="platform-btn slack active" onclick="setPlatform('slack')">💬 &nbsp;Slack</button>
+    <button class="platform-btn telegram" onclick="setPlatform('telegram')">✈️ &nbsp;Telegram</button>
+  </div>
+</div>
+
+<div class="flow">
+  <div class="flow-item"><div class="flow-icon orange">💬</div><div class="flow-label platform-label">Slack</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item"><div class="flow-icon green">🚂</div><div class="flow-label">Railway</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item"><div class="flow-icon blue">⬡</div><div class="flow-label">Claude API</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-item"><div class="flow-icon orange">💬</div><div class="flow-label platform-label">Slack</div></div>
+</div>
+
+<div class="outer">
+
+  <div class="steps-header">Six steps, ~35 minutes</div>
+
+  <div class="insight-box">
+    <div>💡</div>
+    <div><strong>No manual file editing.</strong> Claude Code (a free tool) creates all code, sets up your GitHub repo, and deploys — automatically. You just describe what you want in plain English. If you see any error at any point, take a screenshot and paste it into Claude — it will tell you exactly what to do.</div>
+  </div>
+
+  <!-- ── STEP 1: BUY CREDITS ── -->
+  <div class="step open highlight" onclick="toggleStep(this)">
+    <div class="step-left"><div class="step-num">01</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title-row">
+        <div class="step-title">⚡ Buy Anthropic API credits</div>
+        <div class="step-badges">
+          <span class="badge-critical">Do this first</span>
+          <span class="step-time">~2 min</span>
+        </div>
+      </div>
+      <div class="step-content">
+        <p>New Anthropic accounts are rate-limited to 10,000 tokens/minute — a multi-step bot hits this instantly and fails. The fix takes 2 minutes, but the upgrade takes <strong>1–2 hours to activate</strong>, so do it now before you start anything else.</p>
+        <p><strong>Go here:</strong> <a href="https://console.anthropic.com/settings/billing" target="_blank">console.anthropic.com/settings/billing</a> → add a credit card → load $10 in credits. That's roughly 3–6 months of light personal use.</p>
+        <div class="note warn">⏳ Even after paying, the higher limit takes 1–2 hours to activate. Start the rest of setup now — by the time you finish, it should be live. If you still see "429 rate limit" errors, just wait and retry.</div>
+        <div class="rate-steps" style="margin-top:14px;">
+          <div class="rate-step"><div class="rate-step-num">Free tier</div><div class="rate-step-text">10k tokens/min — breaks on multi-step agents</div></div>
+          <div class="rate-step"><div class="rate-step-num">After $10 credit</div><div class="rate-step-text">30k tokens/min — works for personal use</div></div>
+          <div class="rate-step"><div class="rate-step-num">Ongoing cost</div><div class="rate-step-text">Light use typically $1–3/month</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: DOWNLOAD CLAUDE ── -->
+  <div class="step" onclick="toggleStep(this)">
+    <div class="step-left"><div class="step-num">02</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title-row">
+        <div class="step-title">🤖 Download Claude desktop app</div>
+        <div class="step-badges"><span class="step-time">~2 min</span></div>
+      </div>
+      <div class="step-content">
+        <p>The Claude desktop app is the easiest way to talk to Claude, get help when something goes wrong, and manage your connections to Gmail, HubSpot, and other tools.</p>
+        <ol>
+          <li>Go to <a href="https://claude.ai/download" target="_blank">claude.ai/download</a> → download the Mac app → install it</li>
+          <li>Sign in with your Anthropic account</li>
+          <li>Once installed, you can paste screenshots of any error directly into Claude and ask "what do I do?" — it will walk you through the fix</li>
+        </ol>
+        <div class="note purple">📸 <strong>Got an error at any point in this guide?</strong> Press <code>Cmd+Shift+4</code> to take a screenshot → drag it into Claude desktop → ask "what does this mean and how do I fix it?"</div>
+        <div class="note tip">✅ You'll also use Claude desktop to set up your system connections in the next section — Gmail, Calendar, HubSpot, etc.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: ACCOUNTS ── -->
+  <div class="step" onclick="toggleStep(this)">
+    <div class="step-left"><div class="step-num">03</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title-row">
+        <div class="step-title">🔑 Create your three accounts</div>
+        <div class="step-badges"><span class="step-time">~5 min</span></div>
+      </div>
+      <div class="step-content">
+        <p>You need three free accounts. Set them all up before moving on — you'll need credentials from each.</p>
+        <ol>
+          <li><strong>GitHub</strong> — <a href="https://github.com" target="_blank">github.com</a> → Sign up (free). Stores your code.</li>
+          <li><strong>Anthropic API</strong> — <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → Sign up → <strong>API Keys</strong> → <strong>Create Key</strong> → copy it. Starts with <code>sk-ant-...</code></li>
+          <li><strong>Railway</strong> — <a href="https://railway.app" target="_blank">railway.app</a> → <strong>Login with GitHub</strong></li>
+        </ol>
+        <div class="note warn">⚠️ Keep your Anthropic API key private. Never put it in your code or share it in chat. If you lose it, just create a new one.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 4: CLAUDE CODE ── -->
+  <div class="step" onclick="toggleStep(this)">
+    <div class="step-left"><div class="step-num">04</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title-row">
+        <div class="step-title">🧠 Install Claude Code on your Mac</div>
+        <div class="step-badges"><span class="step-time">~5 min</span></div>
+      </div>
+      <div class="step-content">
+        <p>Claude Code runs in Terminal and lets Claude write all the code, create your GitHub repo, and deploy — automatically. You only set this up once.</p>
+        <div class="cmd-label">1. Install Node.js</div>
+        <p style="font-size:13px;color:var(--muted)">Go to <a href="https://nodejs.org" target="_blank">nodejs.org</a> → click the big green Download button → run the installer → close and reopen Terminal.</p>
+        <div class="cmd-label">2. Open Terminal — press Cmd+Space, type "Terminal", press Enter</div>
+        <div class="cmd-label">3. Install Claude Code — paste this and press Enter</div>
+        <div class="cmd">sudo npm install -g @anthropic-ai/claude-code</div>
+        <p style="font-size:13px;color:var(--muted)">It asks for your Mac password. Type it and press Enter — you won't see characters as you type. That's normal.</p>
+        <div class="cmd-label">4. Log in — paste this and press Enter</div>
+        <div class="cmd">claude</div>
+        <p style="font-size:13px;color:var(--muted)">A browser window opens. Log in with your Anthropic account, then return to Terminal.</p>
+        <div class="note tip">✅ You only do this once. After this, Claude Code is always available any time you open Terminal.</div>
+        <div class="note purple">📸 If you see any error in Terminal, take a screenshot (Cmd+Shift+4) and paste it into Claude desktop. Ask "what does this mean and how do I fix it?"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 5: GENERATE + DEPLOY ── -->
+  <div class="step" onclick="toggleStep(this)">
+    <div class="step-left"><div class="step-num">05</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title-row">
+        <div class="step-title">🚀 Generate and deploy your bot</div>
+        <div class="step-badges"><span class="step-time">~10 min</span></div>
+      </div>
+      <div class="step-content">
+        <p>Claude Code creates all the files, pushes them to GitHub, and Railway deploys automatically.</p>
+        <div class="cmd-label">1. Press Cmd+Space → type "Terminal" → press Enter</div>
+        <div class="cmd-label">2. Create a folder and start Claude Code</div>
+        <div class="cmd">mkdir ~/Desktop/claude-bot && cd ~/Desktop/claude-bot && claude</div>
+        <div class="cmd-label">3. Paste this instruction into Claude Code</div>
+        <div class="platform-note slack-note show">
+          <div class="cmd" style="white-space:pre-wrap;line-height:1.6;">Set up a Claude Slack bot here. Please:
+1. Init git and create a GitHub repo "claude-bot" via GitHub CLI
+   (install: brew install gh, then gh auth login)
+2. Create src/server.js — Express app on /slack/command,
+   acknowledges immediately, calls Claude API async, posts back
+3. Create src/handler.js — calls claude-sonnet-4-20250514,
+   sequential steps with sleep(2000) between calls
+4. Create package.json, railway.json, .gitignore, .env.example
+5. Commit and push to GitHub</div>
+        </div>
+        <div class="platform-note telegram-note">
+          <div class="cmd" style="white-space:pre-wrap;line-height:1.6;">Set up a Claude Telegram bot here. Please:
+1. Init git and create a GitHub repo "claude-bot" via GitHub CLI
+   (install: brew install gh, then gh auth login)
+2. Create src/server.js — Express app, receives Telegram messages,
+   sends "thinking..." first, calls Claude async, sends reply.
+   Auto-registers webhook using RAILWAY_PUBLIC_DOMAIN.
+3. Create src/handler.js — calls claude-sonnet-4-20250514,
+   sequential steps with sleep(2000) between calls
+4. Create package.json, railway.json, .gitignore, .env.example
+5. Commit and push to GitHub</div>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:8px">Type <code>yes</code> or press Enter when Claude Code asks to approve each action. When it asks you to log in to GitHub, follow the browser prompts.</p>
+        <div class="cmd-label">4. Deploy on Railway</div>
+        <ol>
+          <li>Go to <a href="https://railway.app" target="_blank">railway.app</a> → <strong>New Project</strong> → <strong>Deploy from GitHub repo</strong> → select <code>claude-bot</code></li>
+          <li>Wait ~2 minutes for the build</li>
+          <li><strong>Settings</strong> → <strong>Networking</strong> → <strong>Generate Domain</strong> → copy the URL</li>
+          <li><strong>Variables</strong> tab → add <code>ANTHROPIC_API_KEY</code> = your key from Step 3</li>
+        </ol>
+        <div class="note danger">🔴 If Railway shows <strong>CRASHED</strong>: check Variables tab — ANTHROPIC_API_KEY must be there. Also: Settings → Deploy → Custom Start Command → <code>node src/server.js</code>.</div>
+        <div class="note purple">📸 If anything goes wrong, screenshot the error and paste it into Claude desktop.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 6: CONNECT CHAT APP ── -->
+  <div class="step" onclick="toggleStep(this)">
+    <div class="step-left"><div class="step-num">06</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title-row">
+        <div class="step-title">
+          <span class="slack-emoji">💬</span><span class="telegram-emoji" style="display:none">✈️</span>
+          Connect your chat app
+        </div>
+        <div class="step-badges"><span class="step-time">~10 min</span></div>
+      </div>
+      <div class="step-content">
+        <div class="platform-note slack-note show">
+          <ol>
+            <li>Go to <a href="https://api.slack.com/apps" target="_blank">api.slack.com/apps</a> → <strong>Create New App</strong> → From scratch → name it → pick your workspace</li>
+            <li><strong>OAuth & Permissions</strong> → Bot Token Scopes → add: <code>commands</code>, <code>chat:write</code>, <code>chat:write.public</code></li>
+            <li><strong>Install to Workspace</strong> → Allow → copy <strong>Bot User OAuth Token</strong> (starts <code>xoxb-</code>) → Railway Variable: <code>SLACK_BOT_TOKEN</code></li>
+            <li><strong>Basic Information</strong> → copy <strong>Signing Secret</strong> → Railway Variable: <code>SLACK_SIGNING_SECRET</code></li>
+            <li><strong>Slash Commands</strong> → Create New Command:
+              <ul>
+                <li>Command: <code>/ask</code></li>
+                <li>Request URL: <code>https://YOUR-RAILWAY-URL/slack/command</code></li>
+                <li>Short description: Ask Claude anything</li>
+              </ul>
+            </li>
+            <li><strong>Reinstall to Workspace</strong> (required every time you add a command)</li>
+          </ol>
+          <div class="note warn">⚠️ <strong>"dispatch_failed"</strong>: Request URL is wrong — check Railway domain and confirm URL ends with <code>/slack/command</code></div>
+        </div>
+        <div class="platform-note telegram-note">
+          <ol>
+            <li>Open Telegram → search <strong>@BotFather</strong> → type <code>/newbot</code></li>
+            <li>Give it a name, then a username ending in <code>bot</code></li>
+            <li>BotFather sends a token → Railway Variable: <code>TELEGRAM_BOT_TOKEN</code></li>
+            <li>Railway Variable: <code>RAILWAY_PUBLIC_DOMAIN</code> = your Railway URL without <code>https://</code></li>
+            <li>Webhook registers automatically on next deploy — nothing else needed</li>
+          </ol>
+          <div class="note tip">✅ Telegram is simpler — no workspace, no scopes, works with any personal account.</div>
+        </div>
+        <div class="divider"></div>
+        <div class="note tip">🎉 <strong>Test it:</strong> <span class="slack-only">Type <code>/ask what is 2+2</code> in any Slack channel.</span><span class="telegram-only" style="display:none">Send any message to your bot in Telegram.</span> You should get a reply from Claude within seconds.</div>
+        <div class="note purple">📸 Error? Screenshot it and paste into Claude desktop — it will diagnose and fix it for you.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:40px;"></div>
+
+  <!-- CONNECTIONS -->
+  <div class="connections-inner">
+    <h3>🔌 Connect your systems — this is where the real power is</h3>
+    <p>The bot becomes dramatically more useful when Claude can read your actual email, tasks, calendar, and CRM. Enable these connections in the Claude desktop app before building custom commands.</p>
+    <ol>
+      <li>Open <strong>Claude desktop</strong> → click your profile icon → <strong>Settings</strong></li>
+      <li>Click <strong>Connections</strong> in the left sidebar</li>
+      <li>Connect the tools you use — then Claude can read and write to them both in the chat app <em>and</em> through your bot</li>
+    </ol>
+    <div class="tag-row">
+      <span class="tag">Gmail</span>
+      <span class="tag">Google Calendar</span>
+      <span class="tag">HubSpot</span>
+      <span class="tag">Monday.com</span>
+      <span class="tag">Slack</span>
+      <span class="tag">Notion</span>
+      <span class="tag">Linear</span>
+      <span class="tag">Asana</span>
+      <span class="tag">Google Drive</span>
+      <span class="tag">Salesforce</span>
+    </div>
+  </div>
+
+  <!-- USE CASES -->
+  <div class="use-inner">
+    <div class="use-title">What to tell Claude to build</div>
+    <p class="use-sub">These examples require live system connections — that's what makes them impossible to replicate on your phone. Open Terminal, go to your bot folder, start Claude Code, and describe what you want.</p>
+
+    <div class="terminal-demo">
+      <div class="terminal-bar">
+        <div class="td r"></div><div class="td y"></div><div class="td g"></div>
+        <span style="margin-left:4px;">Terminal — copy-paste to get started</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-comment"># Press Cmd+Space → type "Terminal" → press Enter</div>
+        <div class="t-cmd">cd ~/Desktop/claude-bot && claude</div>
+        <div class="t-prompt"># Then paste an instruction like this one:</div>
+        <div class="t-instruction">Create a /digest Slack command that runs every Monday at 8am and posts to my #digest channel. It should:
+1. Pull all emails sent to me in Gmail that I haven't replied to in the last 7 days
+2. Pull all tasks from HubSpot or Monday.com that were due last week or due this coming week
+3. Format everything as a prioritized action list — most urgent at the top
+4. Post it automatically to Slack at 8am Monday morning</div>
+      </div>
+    </div>
+
+    <div class="use-cols">
+      <div>
+        <div class="use-col-label biz">For small company CEOs</div>
+        <div class="use-item"><div class="use-icon">📥</div><div class="use-text"><strong>Weekly digest.</strong> Every Monday: unanswered emails + overdue tasks from HubSpot/Monday + your calendar — one prioritized list posted to Slack automatically. Requires Gmail + HubSpot or Monday.com connections.</div></div>
+        <div class="use-item"><div class="use-icon">🔍</div><div class="use-text"><strong>Deal intelligence.</strong> Type <code>/brief Acme Corp</code> — Claude searches the web, checks your CRM for contacts, maps likely buyers, and posts a one-page brief. Requires HubSpot connection.</div></div>
+        <div class="use-item"><div class="use-icon">📊</div><div class="use-text"><strong>Pipeline health check.</strong> Ask for a live snapshot of all open deals by stage, owner, and days since last activity — pulled directly from your CRM in real time. Requires HubSpot connection.</div></div>
+        <div class="use-item"><div class="use-icon">✉️</div><div class="use-text"><strong>Inbox triage.</strong> "What needs a response today?" — Claude reads your Gmail, ranks threads by urgency, and drafts replies for the top ones. Requires Gmail connection.</div></div>
+        <div class="use-item"><div class="use-icon">🗓️</div><div class="use-text"><strong>Pre-meeting brief.</strong> 30 minutes before any calendar event, Claude posts background on each attendee and open CRM items. Requires Google Calendar + HubSpot connections.</div></div>
+      </div>
+      <div>
+        <div class="use-col-label personal">Personal — what your phone can't do</div>
+        <div class="use-item"><div class="use-icon">🌅</div><div class="use-text"><strong>Automated morning brief.</strong> At 7am: your calendar, flagged emails, and top industry headlines — synthesized and posted before you open your phone. Requires Gmail + Google Calendar connections.</div></div>
+        <div class="use-item"><div class="use-icon">💸</div><div class="use-text"><strong>Expense tracking.</strong> Forward receipts to a Gmail label — ask Claude weekly to summarize spending by category and flag anything unusual. Requires Gmail connection.</div></div>
+        <div class="use-item"><div class="use-icon">👨‍👩‍👧</div><div class="use-text"><strong>Family logistics.</strong> Pull the family calendar, cross-reference emailed commitments, post a clean weekly schedule to a shared channel. Requires Gmail + Google Calendar connections.</div></div>
+        <div class="use-item"><div class="use-icon">📚</div><div class="use-text"><strong>Ideas tracker.</strong> Every Sunday, scan emails and Slack for articles and ideas you flagged — post a "to revisit" list so nothing falls through the cracks. Requires Gmail + Slack connections.</div></div>
+        <div class="use-item"><div class="use-icon">🔔</div><div class="use-text"><strong>Custom alerts.</strong> Watch your email for trigger words — a client name, a contract term — and ping you in Telegram the moment something matches. Requires Gmail connection.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COST -->
+  <div class="cost-inner">
+    <div class="cost-title">What it costs per month</div>
+    <div class="cost-grid">
+      <div class="cost-item"><div class="cost-service">Railway (server)</div><div class="cost-amount">$5 <span>/mo</span></div></div>
+      <div class="cost-item"><div class="cost-service">Anthropic API</div><div class="cost-amount">$1–3 <span>/mo</span></div></div>
+      <div class="cost-item"><div class="cost-service">GitHub</div><div class="cost-amount">Free</div></div>
+      <div class="cost-item"><div class="cost-service">Slack / Telegram</div><div class="cost-amount">Free</div></div>
+    </div>
+    <div class="cost-total-row">
+      <div class="cost-total">~$7/month</div>
+      <div class="cost-note">for a 24/7 AI agent connected to your real systems</div>
+    </div>
+  </div>
+
+  <!-- ERRORS -->
+  <div class="err-title">Common errors & fixes</div>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;padding:4px 0;margin-bottom:40px;">
+    <table class="trouble-table">
+      <thead><tr><th>Error</th><th>Cause</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>429 rate_limit_error</td><td>Free tier limit hit</td><td>Add billing at console.anthropic.com/settings/billing — wait 1–2 hrs to activate</td></tr>
+        <tr><td>operation_timeout</td><td>Slack needs response in 3s</td><td>Server must send "thinking..." immediately then process async. Ask Claude Code to fix it.</td></tr>
+        <tr><td>dispatch_failed</td><td>Wrong webhook URL</td><td>Check Railway domain — URL must end with /slack/command</td></tr>
+        <tr><td>401 invalid x-api-key</td><td>Wrong Anthropic key</td><td>Re-copy from console.anthropic.com → paste fresh in Railway Variables</td></tr>
+        <tr><td>mcp_servers not permitted</td><td>Unsupported SDK param</td><td>Ask Claude Code to remove mcp_servers, use direct REST API calls instead</td></tr>
+        <tr><td>SyntaxError token ':'</td><td>Railway running wrong file</td><td>Settings → Deploy → Custom Start Command → node src/server.js</td></tr>
+        <tr><td>npm: command not found</td><td>Node.js not installed</td><td>Install from nodejs.org then reopen Terminal</td></tr>
+        <tr><td>EACCES permission denied</td><td>Mac permissions</td><td>Use sudo: sudo npm install -g @anthropic-ai/claude-code</td></tr>
+        <tr><td>CRASHED on Railway</td><td>Missing env variables</td><td>Variables tab — confirm ANTHROPIC_API_KEY is present</td></tr>
+        <tr><td>gh: command not found</td><td>GitHub CLI not installed</td><td>Run brew install gh in Terminal</td></tr>
+        <tr><td>Any other error</td><td>Something unexpected</td><td>Screenshot it (Cmd+Shift+4) and paste into Claude desktop — ask "how do I fix this?"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer>
+  Shared by <a href="#">Aron Bohlig</a> · EO Puerto Rico · Built with <a href="https://claude.ai">Claude</a>
+</footer>
+
+<script>
+function toggleStep(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+function setPlatform(p) {
+  document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.platform-btn.${p}`).classList.add('active');
+  document.querySelectorAll('.platform-label').forEach(l => l.textContent = p === 'slack' ? 'Slack' : 'Telegram');
+  document.querySelectorAll('.slack-note').forEach(el => el.classList.toggle('show', p === 'slack'));
+  document.querySelectorAll('.telegram-note').forEach(el => el.classList.toggle('show', p === 'telegram'));
+  document.querySelectorAll('.slack-emoji').forEach(el => el.style.display = p === 'slack' ? '' : 'none');
+  document.querySelectorAll('.telegram-emoji').forEach(el => el.style.display = p === 'telegram' ? '' : 'none');
+  document.querySelectorAll('.slack-only').forEach(el => el.style.display = p === 'slack' ? '' : 'none');
+  document.querySelectorAll('.telegram-only').forEach(el => el.style.display = p === 'telegram' ? '' : 'none');
+}
+</script>
+</body>
+</html>
